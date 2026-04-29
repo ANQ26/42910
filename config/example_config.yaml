@@ -1,0 +1,282 @@
+# 多模态异常感知与智能预警系统配置文件
+# 系统配置示例
+
+# ============================================
+# 系统基本配置
+# ============================================
+system_id: "anomaly-intel-001"
+location: "default_location"
+mode: "edge"  # edge, cloud, hybrid
+
+# 日志配置
+log_level: "INFO"
+log_file: "./logs/anomaly_system.log"
+log_max_size: 10485760  # 10MB
+log_backup_count: 5
+
+# 数据存储
+data_dir: "./data"
+raw_data_dir: "./data/raw"
+processed_data_dir: "./data/processed"
+model_dir: "./models"
+
+# 预警配置
+alert_enabled: true
+alert_channels:
+  - "local_sound"
+  - "local_light"
+  - "http_callback"
+alert_callback_url: null  # 例如: "http://localhost:8080/api/alert"
+
+
+# ============================================
+# 视觉检测配置
+# ============================================
+vision:
+  model_size: "nano"  # nano, small, medium
+  input_size: 320
+  confidence_threshold: 0.25
+  nms_threshold: 0.45
+  
+  # 复杂环境增强
+  enable_low_light_enhance: true
+  enable_dehaze: true
+  enable_denoise: true
+  
+  # 检测类别
+  target_classes:
+    - "person"
+    - "car"
+    - "fire"
+    - "smoke"
+    - "fall"
+    - "intruder"
+  
+  # 硬件配置
+  device: "cpu"  # cpu, cuda
+  use_tensorrt: false
+  use_openvino: false
+  num_threads: 4
+
+
+# ============================================
+# 音频检测配置
+# ============================================
+audio:
+  sample_rate: 16000
+  frame_duration: 0.5  # 秒
+  n_mfcc: 13
+  n_mels: 64
+  f_max: 8000
+  
+  # 异常检测
+  anomaly_threshold: 0.5
+  adaptation_rate: 0.01
+  window_size: 100
+  
+  # 事件类型
+  event_types:
+    - "glass_break"
+    - "scream"
+    - "explosion"
+    - "fire_alarm"
+    - "smoke_alarm"
+    - "suspicious_sound"
+  
+  # 静音检测
+  silence_threshold_db: -40.0
+
+
+# ============================================
+# 传感器配置
+# ============================================
+sensor:
+  # 支持的传感器类型
+  sensor_types:
+    - "temperature"
+    - "humidity"
+    - "pressure"
+    - "smoke"
+    - "co"
+    - "vibration"
+    - "motion"
+    - "light"
+  
+  # 预测配置
+  prediction_horizon: 10  # 预测未来时间步
+  history_window: 50  # 使用历史时间步
+  
+  # 异常检测
+  anomaly_detection_method: "3sigma"  # 3sigma, isolation_forest, autoencoder
+  deviation_threshold: 3.0  # 3 sigma
+  
+  # 采样配置（秒）
+  sampling_interval:
+    temperature: 1.0
+    humidity: 1.0
+    pressure: 5.0
+    smoke: 0.5
+    co: 0.5
+    vibration: 0.1
+    motion: 0.2
+    light: 1.0
+
+
+# ============================================
+# 多模态融合配置
+# ============================================
+fusion:
+  # 融合策略: simple, attention, transformer
+  fusion_strategy: "attention"
+  
+  # 模态权重（简单加权融合时使用）
+  modality_weights:
+    vision: 0.4
+    audio: 0.3
+    sensor: 0.3
+  
+  # 注意力融合配置
+  attention_config:
+    hidden_dim: 256
+    num_heads: 4
+    dropout: 0.1
+  
+  # Transformer融合配置
+  transformer_config:
+    d_model: 256
+    nhead: 4
+    num_layers: 2
+    dim_feedforward: 512
+  
+  # 风险等级配置
+  risk_levels:
+    low:
+      threshold: 0.3
+      action: "monitor"
+    medium:
+      threshold: 0.6
+      action: "alert"
+    high:
+      threshold: 0.9
+      action: "alarm"
+  
+  # 上下文管理
+  context_window: 300  # 秒，5分钟
+  max_history: 100  # 事件数量
+
+
+# ============================================
+# 模型优化配置
+# ============================================
+optimization:
+  # 小样本微调方法: lora, prototypical, maml
+  finetune_method: "lora"
+  support_set_size: 5  # N-way K-shot
+  
+  # LoRA配置
+  lora_config:
+    r: 8
+    alpha: 16
+    dropout: 0.05
+    target_modules:
+      - "query"
+      - "value"
+  
+  # 知识蒸馏
+  distillation_temperature: 4.0
+  distillation_alpha: 0.7  # 软标签权重
+  
+  # 量化: dynamic, static, qat
+  quantization_type: "dynamic"
+  target_bits: 8
+  
+  # 动态路由
+  routing_threshold: 0.8  # 置信度阈值，低于此值使用大模型
+
+
+# ============================================
+# RAG知识库配置
+# ============================================
+rag:
+  # 本地RAG
+  local_index_path: "./data/rag_index"
+  embedding_model: "all-MiniLM-L6-v2"
+  index_type: "hnsw"  # hnsw, flat
+  
+  # 检索配置
+  top_k: 5
+  local_confidence_threshold: 0.7
+  
+  # 云端RAG
+  cloud_rag:
+    enabled: false  # 设置为true启用云端分析
+    api_endpoint: "https://api.openai.com/v1/chat/completions"
+    api_key: "your-api-key-here"  # 替换为实际API密钥
+    model: "gpt-3.5-turbo"
+  
+  # 缓存配置
+  cache_ttl: 86400  # 秒，24小时
+  
+  # 知识库分类
+  knowledge_categories:
+    - "safety_regulations"    # 安全规范
+    - "emergency_plans"        # 应急预案
+    - "historical_cases"       # 历史案例
+    - "cloud_analysis"         # 云端分析缓存
+
+
+# ============================================
+# 数据压缩配置
+# ============================================
+compression:
+  # 压缩级别: low (高压缩), medium, high (高质量)
+  compression_level: "medium"
+  
+  # 视频压缩配置
+  # 注意：以下配置由compression_level自动设置
+  # video_quality: 数值越低，压缩率越高，质量越差
+  # audio_bitrate: kbps，越低压缩率越高
+  # sensor_precision: 数值越低，压缩率越高
+  
+  # 采样配置
+  normal_downsample_rate: 10  # 正常数据降采样率
+  anomaly_neighbor_frames: 5   # 异常点前后保留帧数
+
+
+# ============================================
+# 数据传输配置
+# ============================================
+transmission:
+  # 服务器配置
+  server_url: "https://api.example.com/upload"
+  api_key: "your-api-key-here"  # 替换为实际API密钥
+  
+  # 传输策略
+  max_retries: 5
+  retry_delay: 2  # 秒，初始延迟
+  timeout: 30  # 秒
+  
+  # 弱网适配
+  network_check_interval: 60  # 秒
+  
+  # 网络质量对应的传输策略
+  network_strategies:
+    good:
+      upload_vision: true
+      upload_audio: true
+      upload_sensor: true
+      vision_quality: "full"
+    poor:
+      upload_vision: true
+      upload_audio: false
+      upload_sensor: true
+      vision_quality: "keyframes"
+    very_poor:
+      upload_vision: false
+      upload_audio: false
+      upload_sensor: true
+      vision_quality: "none"
+  
+  # 加密配置
+  encryption_enabled: true
+  encryption_key: null  # 可选：Fernet加密密钥
